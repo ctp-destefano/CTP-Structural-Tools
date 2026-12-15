@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#282828">
+<title>RSC Validator</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23FFD52E'/%3E%3Crect x='15' y='9' width='34' height='46' rx='5' fill='%23282828'/%3E%3Crect x='20' y='15' width='24' height='11' rx='2' fill='%23FFD52E'/%3E%3Cg fill='%23FFD52E'%3E%3Crect x='20' y='32' width='6' height='6' rx='1'/%3E%3Crect x='29' y='32' width='6' height='6' rx='1'/%3E%3Crect x='38' y='32' width='6' height='6' rx='1'/%3E%3Crect x='20' y='41' width='6' height='6' rx='1'/%3E%3Crect x='29' y='41' width='6' height='6' rx='1'/%3E%3Crect x='38' y='41' width='6' height='6' rx='1'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--background:rgb(40,40,40);--card:#292a2f;--field:#1d1e22;--yellow:#ffd52e;--white:#f6f6f8;--muted-border:#494a52;--green:#3ee58d;--red:#ff576b;--control-size:clamp(30px,min(8vh,4.6vw),80px)}
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0}
+body{font-family:Bahnschrift,"Segoe UI",Arial,sans-serif;background-color:var(--background);background-image:none;color:var(--white);display:grid;place-items:center;overflow:auto}
+#card{width:50vw;height:60vh;min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;border-radius:19px;border:1px solid var(--muted-border);background:var(--card);padding:clamp(10px,2vw,30px);box-shadow:0 16px 45px #0003;transition:border-color .15s,box-shadow .15s}
+#card.valid h1{color:var(--green)}
+#card.invalid h1{color:var(--red)}
+#card.valid{border-color:var(--green);box-shadow:0 0 0 1px #3ee58d66,0 0 22px #3ee58d88,0 0 55px #3ee58d22}
+#card.invalid{border-color:var(--red);box-shadow:0 0 0 1px #ff576b66,0 0 22px #ff576b88,0 0 55px #ff576b22}
+h1{margin:0;flex-shrink:0;color:var(--white);transition:color .15s;font-size:calc(var(--control-size) + 4px);line-height:1.08;font-weight:800;letter-spacing:-.025em;text-align:center;white-space:nowrap}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.35vw,22px);width:100%;align-items:end;margin:auto 0}
+.field{min-width:0;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.field label{color:var(--white);font-size:var(--control-size);line-height:1;text-align:center;font-weight:800;transform:translateY(-25%);transition:color .15s}
+.field label.under-min{color:var(--red)}
+.field input{height:var(--control-size);width:100%;min-width:0;display:block;background:var(--field);border:1px solid #52535e;border-radius:9px;color:var(--white);outline:none;text-align:center;padding:4px;font:700 clamp(21px,2.8vw,38px) Bahnschrift,"Segoe UI",Arial,sans-serif;appearance:none;transition:border-color .16s,box-shadow .16s}
+.field input:focus{border-color:var(--yellow);box-shadow:0 0 0 3px #ffd52e22}
+.reasons{width:100%;min-height:50px;max-height:24%;overflow:auto;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 5px;margin:0;list-style:none;font-size:clamp(12px,1.25vw,17px);line-height:1.25;font-weight:750;color:var(--red);text-align:center}
+@media(max-height:550px){:root{--control-size:clamp(30px,7.5vh,55px)}#card{padding:10px}h1{line-height:1}.reasons{min-height:38px}.field{gap:3px}}
+
+/* RSC v1.4: doodles react only in their respective validation state. */
+body{position:relative;isolation:isolate}
+body::before,body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-position:left top;background-size:620px 440px;background-repeat:repeat;transition:filter .2s ease}
+body::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22620%22%20height%3D%22440%22%20viewBox%3D%220%200%20620%20440%22%3E%0A%3Cg%20stroke%3D%22%23444444%22%20opacity%3D%22.43%22%20fill%3D%22none%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%3C%21--%20isometric%20closed%20carton%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%2840%2034%29%20rotate%28-10%2060%2060%29%22%3E%0A%20%20%3Cpath%20d%3D%22M8%2039%2063%2014%20114%2039%2060%2065Z%20M8%2039V108L60%20134%2060%2065%20M60%20134%20114%20108V39%20M63%2014V65%20M60%2065%2060%20134%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M34%2027%2085%2053%2085%20120%22%20stroke-dasharray%3D%224%206%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3C%21--%20folding%20carton%20with%20open%20tuck%20flap%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%28260%2010%29%20rotate%2813%2055%2074%29%22%3E%0A%20%20%20%3Cpath%20d%3D%22M14%2052%2055%2030%20101%2050%2059%2072Z%20M14%2052%2014%20106%2059%20128%2059%2072%20101%2050%20101%20102%2059%20128%20M55%2030%2055%204%2095%2022%20101%2050%20M14%2052%201%2030%2042%208%2055%2030%20M101%2050%20125%2034%20125%2088%20101%20102%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3C%21--%20open%20tray%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%28465%2065%29%20rotate%28-12%2060%2040%29%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M4%2038%2052%2011%20111%2040%2063%2067Z%20M4%2038V76L63%20105V67%20M63%20105%20111%2077V40%20M26%2027%2064%2044%2092%2030%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3C%21--%20dieline%20outline%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%2838%20240%29%20rotate%2810%2087%2058%29%22%3E%0A%20%20%20%3Cpath%20d%3D%22M51%209H107V31H159V89H107V119H51V89H5V31H51Z%20M51%2031H107V89H51Z%22%2F%3E%0A%20%20%20%3Cpath%20d%3D%22M51%2031V89%20M107%2031V89%20M51%209V31%20M51%2089V119%22%20stroke-dasharray%3D%225%205%22%2F%3E%0A%20%20%20%3Cpath%20d%3D%22M5%2031%2025%2057%205%2089%20M159%2031%20139%2060%20159%2089%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3C%21--%20mailer%20box%20roll-over%20panels%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%28245%20230%29%20rotate%28-11%2081%2068%29%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M8%2068%2077%2034%20148%2067%2079%20101Z%20M8%2068V124L79%20156%2079%20101%20M79%20156%20148%20124V67%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M8%2068%202%2041%2068%208%2077%2034%20M148%2067%20171%2051%20171%20106%20148%20124%20M79%20101%2090%2086%20159%2052%20148%2067%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%2058%2093%2091%22%20stroke-dasharray%3D%224%205%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate%28491%20282%29%20rotate%2816%2050%2050%29%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M6%2035%2052%2013%2098%2037%2051%2061Z%20M6%2035V89L51%20114V61%20M51%20114%2098%2089V37%20M6%2089%2051%2066%2098%2089%20M51%2066V114%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fg%3E%3C%2Fsvg%3E")}
+body::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22620%22%20height%3D%22440%22%20viewBox%3D%220%200%20620%20440%22%3E%0A%3Cg%20stroke%3D%22%23181818%22%20opacity%3D%22.46%22%20fill%3D%22none%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%0A%20%3Cg%20transform%3D%22translate%28175%20143%29%20rotate%2818%2052%2048%29%22%3E%0A%20%20%3Cpath%20d%3D%22M4%2043%2049%2020%2099%2045%2054%2068Z%20M4%2043V85L54%20109V68%20M54%20109%2099%2085V45%20M49%2020V2%20M49%202%2083%2019%2099%2045%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M25%2032%2076%2056%22%20stroke-dasharray%3D%224%206%22%2F%3E%0A%20%3C%2Fg%3E%0A%20%3Cg%20transform%3D%22translate%28386%20141%29%20rotate%28-20%2054%2048%29%22%3E%0A%20%20%20%3Cpath%20d%3D%22M7%2038%2054%2017%20101%2039%2055%2062Z%20M7%2038V91L55%20112V62%20M55%20112%20101%2089V39%20M7%2091%2017%2076%20M101%2089%2091%2074%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fg%3E%3C%2Fsvg%3E")}
+body.valid::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22620%22%20height%3D%22440%22%20viewBox%3D%220%200%20620%20440%22%3E%0A%3Cg%20stroke%3D%22%2364df9a%22%20opacity%3D%22.53%22%20fill%3D%22none%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%3C%21--%20isometric%20closed%20carton%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%2840%2034%29%20rotate%28-10%2060%2060%29%22%3E%0A%20%20%3Cpath%20d%3D%22M8%2039%2063%2014%20114%2039%2060%2065Z%20M8%2039V108L60%20134%2060%2065%20M60%20134%20114%20108V39%20M63%2014V65%20M60%2065%2060%20134%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M34%2027%2085%2053%2085%20120%22%20stroke-dasharray%3D%224%206%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3C%21--%20folding%20carton%20with%20open%20tuck%20flap%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%28260%2010%29%20rotate%2813%2055%2074%29%22%3E%0A%20%20%20%3Cpath%20d%3D%22M14%2052%2055%2030%20101%2050%2059%2072Z%20M14%2052%2014%20106%2059%20128%2059%2072%20101%2050%20101%20102%2059%20128%20M55%2030%2055%204%2095%2022%20101%2050%20M14%2052%201%2030%2042%208%2055%2030%20M101%2050%20125%2034%20125%2088%20101%20102%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3C%21--%20open%20tray%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%28465%2065%29%20rotate%28-12%2060%2040%29%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M4%2038%2052%2011%20111%2040%2063%2067Z%20M4%2038V76L63%20105V67%20M63%20105%20111%2077V40%20M26%2027%2064%2044%2092%2030%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3C%21--%20dieline%20outline%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%2838%20240%29%20rotate%2810%2087%2058%29%22%3E%0A%20%20%20%3Cpath%20d%3D%22M51%209H107V31H159V89H107V119H51V89H5V31H51Z%20M51%2031H107V89H51Z%22%2F%3E%0A%20%20%20%3Cpath%20d%3D%22M51%2031V89%20M107%2031V89%20M51%209V31%20M51%2089V119%22%20stroke-dasharray%3D%225%205%22%2F%3E%0A%20%20%20%3Cpath%20d%3D%22M5%2031%2025%2057%205%2089%20M159%2031%20139%2060%20159%2089%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3C%21--%20mailer%20box%20roll-over%20panels%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%28245%20230%29%20rotate%28-11%2081%2068%29%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M8%2068%2077%2034%20148%2067%2079%20101Z%20M8%2068V124L79%20156%2079%20101%20M79%20156%20148%20124V67%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M8%2068%202%2041%2068%208%2077%2034%20M148%2067%20171%2051%20171%20106%20148%20124%20M79%20101%2090%2086%20159%2052%20148%2067%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%2058%2093%2091%22%20stroke-dasharray%3D%224%205%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate%28491%20282%29%20rotate%2816%2050%2050%29%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M6%2035%2052%2013%2098%2037%2051%2061Z%20M6%2035V89L51%20114V61%20M51%20114%2098%2089V37%20M6%2089%2051%2066%2098%2089%20M51%2066V114%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fg%3E%3C%2Fsvg%3E");filter:drop-shadow(0 0 1.6px rgba(70,221,143,.33))}
+body.invalid::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22620%22%20height%3D%22440%22%20viewBox%3D%220%200%20620%20440%22%3E%0A%3Cg%20stroke%3D%22%23f26775%22%20opacity%3D%22.55%22%20fill%3D%22none%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%0A%20%3Cg%20transform%3D%22translate%28175%20143%29%20rotate%2818%2052%2048%29%22%3E%0A%20%20%3Cpath%20d%3D%22M4%2043%2049%2020%2099%2045%2054%2068Z%20M4%2043V85L54%20109V68%20M54%20109%2099%2085V45%20M49%2020V2%20M49%202%2083%2019%2099%2045%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M25%2032%2076%2056%22%20stroke-dasharray%3D%224%206%22%2F%3E%0A%20%3C%2Fg%3E%0A%20%3Cg%20transform%3D%22translate%28386%20141%29%20rotate%28-20%2054%2048%29%22%3E%0A%20%20%20%3Cpath%20d%3D%22M7%2038%2054%2017%20101%2039%2055%2062Z%20M7%2038V91L55%20112V62%20M55%20112%20101%2089V39%20M7%2091%2017%2076%20M101%2089%2091%2074%22%2F%3E%0A%20%3C%2Fg%3E%0A%3C%2Fg%3E%3C%2Fsvg%3E");filter:drop-shadow(0 0 1.6px rgba(239,84,104,.32))}
+#card{position:relative;z-index:1}
+#validatorBack{display:none;position:fixed;top:18px;left:18px;width:38px;height:38px;place-items:center;color:#d8d9df;background:rgba(26,27,30,.70);border:1px solid #585960;border-radius:10px;z-index:2;cursor:pointer;font:30px/1 Bahnschrift,"Segoe UI",sans-serif}
+#validatorBack:hover{border-color:#f2f2f2;color:#fff}
+#validatorBack:focus-visible{outline:2px solid #ffd52e;outline-offset:2px}
+</style>
+</head>
+<body>
+<button id="validatorBack" type="button" aria-label="Volver al menú" title="Volver al menú">‹</button>
+<main id="card">
+  <h1>RSC Validator</h1>
+  <div class="fields">
+    <div class="field"><label for="w" id="label-w">W</label><input id="w" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="W"></div>
+    <div class="field"><label for="l" id="label-l">L</label><input id="l" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="L"></div>
+    <div class="field"><label for="h" id="label-h">H</label><input id="h" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="H"></div>
+  </div>
+  <ul class="reasons" id="reasons" aria-live="polite"></ul>
+</main>
+<script>
+(()=>{
+  "use strict";
+  const inputs=["w","l","h"].map(id=>document.getElementById(id));
+  const card=document.getElementById("card");
+  const reasonsNode=document.getElementById("reasons");
+  const EPS=1e-9;
+  function parseInches(raw){
+    const s=raw.trim().replace(/[″”“"]/g,"").replace(/\b(?:inches|inch|in)\b/gi,"").replace(/,/g,".").replace(/[−–]/g,"-").trim();
+    if(!s)return NaN;
+    if(/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s))return Number(s);
+    let m=s.match(/^([+-]?\d+)\s*\/\s*(\d+)$/);
+    if(m)return Number(m[2])?Number(m[1])/Number(m[2]):NaN;
+    m=s.match(/^([+-]?\d+)(?:\s+|\s*\+\s*|\s*-\s*)(\d+)\s*\/\s*(\d+)$/);
+    if(m){const n=Number(m[1]),d=Number(m[3]);return d?n+(n<0?-1:1)*Number(m[2])/d:NaN;}
+    return NaN;
+  }
+  function update(){
+    const values=inputs.map(input=>parseInches(input.value));
+    for(let i=0;i<inputs.length;i++){
+      document.getElementById("label-"+inputs[i].id).classList.toggle("under-min",Number.isFinite(values[i])&&values[i]<4-EPS);
+    }
+    card.classList.remove("valid","invalid");
+    document.body.classList.remove("valid","invalid");
+    reasonsNode.replaceChildren();
+    if(inputs.some(input=>!input.value.trim()))return;
+    const [w,l,h]=values;
+    const errors=[];
+    if(!values.every(Number.isFinite))errors.push("Invalid measurement");
+    else{
+      if(values.some(value=>value<4-EPS))errors.push("Sides to small");
+      if(2*w+2*l>106+EPS)errors.push("Too Long");
+      if(w+h>68+EPS)errors.push("Too Wide");
+    }
+    card.classList.add(errors.length?"invalid":"valid");
+    document.body.classList.add(errors.length?"invalid":"valid");
+    for(const error of errors){const li=document.createElement("li");li.textContent=error;reasonsNode.appendChild(li);}
+  }
+  if(window.self!==window.top){
+    const back=document.getElementById("validatorBack");
+    back.style.display="grid";
+    const home=()=>window.parent.postMessage({type:"structural-tools-go-home"},"*");
+    back.addEventListener("click",home);
+    document.addEventListener("keydown",event=>{if(event.key==="Escape")home();});
+  }
+  for(const input of inputs)input.addEventListener("input",update);
+  update();
+})();
+</script>
+</body>
+</html>
