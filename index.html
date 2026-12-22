@@ -159,6 +159,9 @@ body{background:rgb(60,60,60)!important}
 @keyframes tileReveal{0%{opacity:0;transform:translateY(8px) scale(.92)}25%{opacity:0;transform:translateY(8px) scale(.92)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:1ms!important}}
 
+
+#guideFrame{display:none;position:fixed;inset:0;width:100%;height:100%;border:0;background:#fafbfd}
+#boxesGuideTile.loading{cursor:progress;opacity:.8}
 </style>
 </head>
 <body>
@@ -194,6 +197,7 @@ body{background:rgb(60,60,60)!important}
   <div class="version">v1.1.0.1</div>
 </main>
 <iframe id="toolFrame" title="Herramienta seleccionada"></iframe>
+<iframe id="guideFrame" name="boxesGuideFrame" title="Boxes Guide"></iframe>
 <script>
 'use strict';
 // Las herramientas completas están embebidas aquí para mantener todo en un solo archivo HTML.
@@ -284,6 +288,17 @@ window.addEventListener('keydown', event => {
 <script>(()=>{
  const ctp=document.querySelector('#ctpEgg'),tile=document.querySelector('#boxesGuideTile'),menu=document.querySelector('#toolsMenu');
  let count=0,revealed=false,opening=false;
+ const guideFrame=document.querySelector('#guideFrame');
+ const landingView=document.querySelector('#landing');
+ function closeGuide(){
+  guideFrame.style.display='none';guideFrame.src='about:blank';
+  landingView.style.display='flex';opening=false;tile.classList.remove('loading');tile.focus();
+ }
+ window.addEventListener('message',event=>{
+  if(event.source===guideFrame.contentWindow&&event.origin==='https://boxes-guide-marcos.lustrousledge128.chatgpt.site'&&event.data?.type==='boxes-guide-go-home')closeGuide();
+ });
+ window.addEventListener('keydown',event=>{if(event.key==='Escape'&&guideFrame.style.display==='block')closeGuide()});
+
  function reveal(){
   if(revealed)return;revealed=true;
   const apply=()=>{menu.dataset.revealed='true';tile.hidden=false};
@@ -300,14 +315,15 @@ window.addEventListener('keydown', event => {
  }
  ctp.addEventListener('click',()=>{if(!revealed&&++count===3)reveal()});
  tile.addEventListener('click',async()=>{
-  if(!revealed||opening)return;opening=true;
+  if(!revealed||opening)return;opening=true;tile.classList.add('loading');
   const endpoint='https://boxes-guide-marcos.lustrousledge128.chatgpt.site';
   try{
    const r=await fetch(endpoint+'/api/try',{method:'POST',mode:'cors',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify({moves:'CTP3'})});
    const data=await r.json();if(!r.ok||!data.ticket)throw Error('Unavailable');
-   const form=document.createElement('form');form.method='POST';form.action=endpoint+'/api/enter';
-   const field=document.createElement('input');field.type='hidden';field.name='ticket';field.value=data.ticket;form.append(field);document.body.append(form);form.submit();
-  }catch{opening=false;tile.animate([{opacity:1},{opacity:.5},{opacity:1}],{duration:400});}
+   const form=document.createElement('form');form.method='POST';form.action=endpoint+'/api/enter';form.target=guideFrame.name;
+   const embedded=document.createElement('input');embedded.type='hidden';embedded.name='embedded';embedded.value='1';form.append(embedded);
+   const field=document.createElement('input');field.type='hidden';field.name='ticket';field.value=data.ticket;form.append(field);document.body.append(form);guideFrame.style.display='block';landingView.style.display='none';form.submit();form.remove();tile.classList.remove('loading');
+  }catch{opening=false;tile.classList.remove('loading');tile.animate([{opacity:1},{opacity:.5},{opacity:1}],{duration:400});}
  });
 })();
 </script>
