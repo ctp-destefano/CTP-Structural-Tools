@@ -141,6 +141,24 @@ body{background:rgb(60,60,60)!important}
 .math-bl{color:#6b5a00!important}
 .brand-mark,.arrow{background:#E8CA28!important;color:rgb(40,40,40)!important}
 @media(max-width:640px){.tool-card[data-tool="rsc"]{grid-column:auto;width:100%}}
+
+/* Keep the original three-card composition until the hidden fourth tile is revealed. */
+#boxesGuideTile[hidden]{display:none!important}
+#toolsMenu[data-revealed="true"] .tool-card[data-tool="rsc"]{grid-column:auto!important;width:100%!important}
+.tool-card[data-tool="boxes-guide"] .tool-icon::after{inset:8px!important;border:0!important;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23282828' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M14 14H34V34H14Z M14 14V5H34V14 M14 34V43H34V34 M14 14H5V34H14 M34 14H43V34H34'/%3E%3Cpath stroke-dasharray='3 3' d='M14 14H34M14 34H34M14 14V34M34 14V34'/%3E%3C/g%3E%3C/svg%3E")!important}
+#ctpEgg{cursor:pointer;border:0;background:none;color:inherit;font:inherit;padding:0;touch-action:manipulation}
+#ctpEgg:focus-visible{outline:2px solid #e8ca28;outline-offset:3px;border-radius:3px}
+.tool-card[data-tool="calculator"]{view-transition-name:tool-calculator}
+.tool-card[data-tool="ruler"]{view-transition-name:tool-ruler}
+.tool-card[data-tool="rsc"]{view-transition-name:tool-rsc}
+#boxesGuideTile{view-transition-name:tool-boxes}
+::view-transition-group(tool-rsc),::view-transition-group(tool-boxes){animation-duration:480ms;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(tool-rsc),::view-transition-new(tool-rsc){animation-duration:480ms}
+::view-transition-new(tool-boxes){animation:tileReveal 480ms cubic-bezier(.2,.8,.2,1) both;transform-origin:center}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@keyframes tileReveal{0%{opacity:0;transform:translateY(8px) scale(.92)}25%{opacity:0;transform:translateY(8px) scale(.92)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:1ms!important}}
+
 </style>
 </head>
 <body>
@@ -165,8 +183,13 @@ body{background:rgb(60,60,60)!important}
         <h2>RSC Validator</h2>
         <p>Valida las medidas de una RSC según los límites de fabricación.</p>
       </button>
+      <button class="tool-card" type="button" data-tool="boxes-guide" id="boxesGuideTile" hidden>
+        <span class="tool-icon" aria-hidden="true"></span>
+        <h2>Boxes Guide</h2>
+        <p>Guías interactivas de estructuras, fórmulas y referencias de diseño.</p>
+      </button>
     </div>
-    <div class="footer">Herramientas de <button type="button" class="marcos-egg" id="marcosEgg" aria-label="Marcos">Marcos</button> para CTP</div>
+    <div class="footer">Herramientas de <button type="button" class="marcos-egg" id="marcosEgg" aria-label="Marcos">Marcos</button> para <button type="button" id="ctpEgg">CTP</button></div>
   </div>
   <div class="version">v1.1.0.1</div>
 </main>
@@ -257,6 +280,36 @@ window.addEventListener('message', event => {
 window.addEventListener('keydown', event => {
   if (event.key === 'Escape' && frame.style.display === 'block') goHome();
 });
+</script>
+<script>(()=>{
+ const ctp=document.querySelector('#ctpEgg'),tile=document.querySelector('#boxesGuideTile'),menu=document.querySelector('#toolsMenu');
+ let count=0,revealed=false,opening=false;
+ function reveal(){
+  if(revealed)return;revealed=true;
+  const apply=()=>{menu.dataset.revealed='true';tile.hidden=false};
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.startViewTransition){
+   document.startViewTransition(apply);
+  }else{
+   const old=menu.querySelector('[data-tool="rsc"]'),before=old.getBoundingClientRect();apply();
+   const after=old.getBoundingClientRect();
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    old.animate([{transform:'translate('+(before.left-after.left)+'px,'+(before.top-after.top)+'px)'},{transform:'translate(0,0)'}],{duration:480,easing:'cubic-bezier(.2,.8,.2,1)'});
+    tile.animate([{opacity:0,transform:'translateY(8px) scale(.92)'},{opacity:1,transform:'none'}],{duration:420,delay:90,easing:'ease-out',fill:'backwards'});
+   }
+  }
+ }
+ ctp.addEventListener('click',()=>{if(!revealed&&++count===3)reveal()});
+ tile.addEventListener('click',async()=>{
+  if(!revealed||opening)return;opening=true;
+  const endpoint='https://boxes-guide-marcos.lustrousledge128.chatgpt.site';
+  try{
+   const r=await fetch(endpoint+'/api/try',{method:'POST',mode:'cors',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify({moves:'CTP3'})});
+   const data=await r.json();if(!r.ok||!data.ticket)throw Error('Unavailable');
+   const form=document.createElement('form');form.method='POST';form.action=endpoint+'/api/enter';
+   const field=document.createElement('input');field.type='hidden';field.name='ticket';field.value=data.ticket;form.append(field);document.body.append(form);form.submit();
+  }catch{opening=false;tile.animate([{opacity:1},{opacity:.5},{opacity:1}],{duration:400});}
+ });
+})();
 </script>
 </body>
 </html>
